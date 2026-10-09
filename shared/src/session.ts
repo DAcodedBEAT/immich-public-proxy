@@ -3,7 +3,6 @@ import cookieSession from 'cookie-session'
 import { NextFunction, Request, Response } from 'express-serve-static-core'
 import { getNumericConfigOption } from './config/access'
 import { decrypt, encrypt } from './encrypt'
-import { asyncHandler } from './http'
 import { isKey } from './immich/client'
 import { passwordAccepted, slugLinksDisabled } from './immich/share'
 import { KeyType } from './types'
@@ -53,7 +52,11 @@ export function sessionMiddleware({ name, path = '/' }: SessionOptions) {
 /**
  * Middleware to decode the encrypted data stored in the session cookie
  */
-export function decodeCookie(req: Request, _res: Response, next: NextFunction) {
+export function decodeCookie<P extends { key: string }>(
+  req: Request<P>,
+  _res: Response,
+  next: NextFunction
+) {
   const shareKey = req.params.key
   const unlock = shareKey ? liveUnlock(req.session?.[shareKey]) : undefined
   if (unlock) req.password = unlock.password
@@ -171,7 +174,7 @@ const unlockLimitKey = (address: string | undefined, key: string, keyType: KeyTy
  * Only a share-shaped key and a string password get that far; anything else is
  * ignored, so a stray object never reaches the cookie or the Immich login.
  */
-export const unlockHandler = asyncHandler(async (req: Request, res: Response) => {
+export async function unlockHandler(req: Request, res: Response) {
   const { key, password, keyType: type } = req.body ?? {}
   const keyType = type === KeyType.slug ? KeyType.slug : KeyType.key
   if (
@@ -200,7 +203,7 @@ export const unlockHandler = asyncHandler(async (req: Request, res: Response) =>
   attempt.release()
   storeUnlock(req, key, password)
   res.send()
-})
+}
 
 /**
  * The visitor's cookie holds a password that Immich now rejects, for example
