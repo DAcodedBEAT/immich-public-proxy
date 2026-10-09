@@ -31,10 +31,11 @@ Request flow for a typical share URL like `https://proxy.example.com/share/<key>
 The repo is an npm workspace with three packages: `shared/` is `@ipp/core`, the read-side code both apps share; `app/` is IPP itself; and `upload-app/` is the optional upload service, the only code that writes to Immich. Run `npm install` at the root; there is one lockfile.
 
 ```
-.github/workflows/        test.yaml lints, builds and tests every pull request and push to main; ci.yaml builds and pushes both Docker images on v* tags; docs.yaml deploys the docs site
+.github/workflows/        test.yaml audits, lints, builds and tests every pull request and push to main; ci.yaml builds and pushes both Docker images on v* tags; docs.yaml deploys the docs site
 package.json              Workspace root: scripts that delegate to the workspaces; no dependencies
 package-lock.json         The one lockfile for every workspace
-.eslintrc                 Lint config for every workspace
+.oxlintrc.json            Lint config (oxlint) for every workspace
+.oxfmtrc.json             Formatter config (oxfmt) for every workspace
 shared/                   @ipp/core - read-side only, knows nothing about galleries
   src/
     index.ts              Barrel: everything the apps import comes from '@ipp/core'
@@ -130,7 +131,7 @@ The server tsconfig excludes `src/client/`; the client tsconfig only includes `s
 - **tsx** for running the server in dev with watch + ESM-native imports.
 - **concurrently** to run the server and client tsc watchers side-by-side in dev.
 - **vitest** for unit tests on pure functions.
-- **ESLint** with `eslint-config-standard`.
+- **oxlint** for linting and **oxfmt** for formatting.
 
 ## Development setup
 
@@ -157,7 +158,8 @@ At the repo root:
 ```bash
 npm run build           # core, then IPP's server and client; output to dist/ and app/public/js/
 npm test                # vitest run in every workspace, then the docs config check
-npm run lint            # ESLint over every workspace
+npm run lint            # oxlint, then oxfmt --check, over every workspace
+npm run lint:fix        # apply oxlint fixes and oxfmt formatting
 npm run bump -- 4.0.1   # set the version in every workspace manifest and the lockfile
 ```
 
@@ -196,7 +198,7 @@ Where to put a new function: ask what category of thing it is, not where it gets
 
 The one exception is the vendored 360 viewer. Photo Sphere Viewer imports three.js by its package name, which a browser cannot resolve, so `app/scripts/vendor-panorama.mjs` bundles the two with esbuild into `app/public/photo-sphere-viewer/`. The output is committed and a normal build never runs the script. After a version change of either package, run `npm run vendor:panorama --workspace=app` and commit the result. The first line of the bundle names the three versions that made it.
 
-**Code style.** ESLint standard config. Run lint locally before opening a PR.
+**Code style.** oxfmt formatting (no semicolons, single quotes) and oxlint's correctness rules; config in `.oxfmtrc.json` and `.oxlintrc.json`. Run `npm run lint` locally before opening a PR.
 
 ## Documentation
 
