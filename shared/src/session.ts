@@ -1,6 +1,5 @@
 import crypto from 'crypto'
 import cookieSession from 'cookie-session'
-import dayjs from 'dayjs'
 import { NextFunction, Request, Response } from 'express-serve-static-core'
 import { getNumericConfigOption } from './config/access'
 import { decrypt, encrypt } from './encrypt'
@@ -8,6 +7,7 @@ import { asyncHandler } from './http'
 import { isKey } from './immich/client'
 import { passwordAccepted, slugLinksDisabled } from './immich/share'
 import { KeyType } from './types'
+import { localTimestamp, parseDate } from './utils/dateFormat'
 import { log } from './utils/log'
 import { toString } from './utils/text'
 import { createWindowBudget } from './utils/windowBudget'
@@ -64,7 +64,7 @@ function liveUnlock(entry: { iv?: unknown; cr?: unknown } | undefined): Unlock |
   if (!entry?.iv || !entry?.cr) return
   try {
     const unlock = JSON.parse(decrypt({ iv: toString(entry.iv), cr: toString(entry.cr) }))
-    if (unlock?.expires && dayjs(unlock.expires) > dayjs()) return unlock
+    if (unlock?.expires && parseDate(unlock.expires) > new Date()) return unlock
   } catch (e) {}
 }
 
@@ -101,7 +101,7 @@ export function storeUnlock(req: Request, key: string, password: string) {
   req.session[key] = encrypt(
     JSON.stringify({
       password,
-      expires: dayjs().add(1, 'hour').format()
+      expires: localTimestamp(new Date(Date.now() + 60 * 60 * 1000))
     })
   )
   fitSession(req.session)

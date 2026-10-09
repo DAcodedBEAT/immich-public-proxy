@@ -1,11 +1,12 @@
 import { pipeline, Readable } from 'stream'
 import { Request, Response } from 'express-serve-static-core'
-import dayjs from 'dayjs'
 import {
   abortOnClose,
   createWindowBudget,
+  isValidDate,
   KeyType,
   log,
+  parseDate,
   respondToInvalidRequest,
   SharedLink
 } from '@ipp/core'
@@ -62,8 +63,8 @@ export function declaredLength(header: string | undefined): number | undefined {
  * point: Immich replaces it from EXIF when the file carries a better date.
  */
 export function uploadTimestamp(raw: unknown): string {
-  const parsed = typeof raw === 'string' && raw ? dayjs(raw) : undefined
-  return (parsed?.isValid() ? parsed : dayjs()).toISOString()
+  const parsed = typeof raw === 'string' && raw ? parseDate(raw) : undefined
+  return (parsed && isValidDate(parsed) ? parsed : new Date()).toISOString()
 }
 
 /** An upload that passed every check, with its share of the byte budget reserved. */
