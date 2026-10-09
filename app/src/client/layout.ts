@@ -16,7 +16,7 @@ import {
 } from './state.js'
 import type { GroupByDateMode } from '../shared/types.js'
 
-export interface LayoutResult {
+interface LayoutResult {
   layout: LayoutEntry[]
   headers: HeaderEntry[]
   totalHeight: number

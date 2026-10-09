@@ -58,7 +58,7 @@ export interface TagOptions {
 }
 
 /** The fields of an Immich `AssetResponseDto` that the script reads. */
-export interface Asset {
+interface Asset {
   id: string
   ownerId: string
   originalFileName: string
@@ -67,7 +67,7 @@ export interface Asset {
 }
 
 /** What `tagUploads` found and did. */
-export interface TagSummary {
+interface TagSummary {
   /** Uploads per visitor name. */
   named: Map<string, Asset[]>
   anonymous: number
@@ -77,7 +77,7 @@ export interface TagSummary {
 }
 
 /** A failed Immich call, with a message fit for the owner. */
-export class ImmichError extends Error {}
+class ImmichError extends Error {}
 
 /** One JSON call to the Immich API, authenticated with the owner's key. */
 async function immich<T>(apiKey: string, method: string, path: string, body?: unknown): Promise<T> {

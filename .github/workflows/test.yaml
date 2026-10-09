@@ -46,3 +46,6 @@ jobs:
       # Every workspace's unit tests, then the check of the config reference pages against both config.json files
       - name: Test
         run: npm test
+
+      - name: Static analysis
+        run: npm run analyze

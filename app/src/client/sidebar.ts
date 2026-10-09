@@ -424,7 +424,7 @@ const TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
   second: '2-digit'
 }
 
-export interface FormattedDate {
+interface FormattedDate {
   date: string
   time: string
 }

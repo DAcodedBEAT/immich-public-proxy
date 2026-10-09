@@ -8,7 +8,7 @@ import { notifyConfig } from './config'
   The payload never carries the share key, slug or password.
 */
 
-export interface UploadNotification {
+interface UploadNotification {
   title: string
   message: string
   data: {

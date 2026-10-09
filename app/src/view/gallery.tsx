@@ -1,8 +1,8 @@
 import { AssetType, jsonForInlineScript, ThemeScript } from '@ipp/core'
-import { GalleryItem, LightboxConfig, MetadataConfig, GroupByDateMode } from '../shared/types'
+import type { GalleryItem, LightboxConfig, MetadataConfig, GroupByDateMode } from '../shared/types'
 import { ASSET_VERSION } from '../version'
 
-export type { GalleryItem, LightboxConfig, MetadataConfig, GroupByDateMode }
+export type { GalleryItem }
 
 export interface GalleryProps {
   items: GalleryItem[]

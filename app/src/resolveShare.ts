@@ -11,11 +11,11 @@ import { findMotionPhotoStill } from './share'
   and download routes return 401), while the validation order and the
   `valid`/`link`/`passwordRequired` checks live in one place.
 */
-export type ShareResolution =
+type ShareResolution =
   | { ok: true; link: SharedLink }
   | { ok: false; status: number; reason: string; passwordRequired?: boolean }
 
-export type SharedAssetResolution =
+type SharedAssetResolution =
   | { ok: true; link: SharedLink; asset: Asset }
   | { ok: false; status: number; reason: string; passwordRequired?: boolean }
 

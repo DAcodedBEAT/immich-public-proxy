@@ -97,7 +97,7 @@ export function uploadFilename(
 }
 
 /** What a stored filename says about who sent it, from `readUploadFilename`. */
-export type StoredUpload =
+type StoredUpload =
   | { kind: 'named'; uploader: string }
   | { kind: 'anonymous' }
   | { kind: 'unreadable'; reason: string }

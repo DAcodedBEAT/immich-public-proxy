@@ -3,7 +3,7 @@ import { ICON_ARROW_LEFT, ICON_CLOUD_UPLOAD } from '../shared/icons'
 import { UPLOAD_ACCEPT, UploadPageConfig } from '../shared/upload'
 import { ASSET_VERSION } from '../version'
 
-export interface UploadPageProps {
+interface UploadPageProps {
   config: UploadPageConfig
   /** Path prefix the app is mounted under, without a trailing slash. Empty at the root. */
   basePath: string

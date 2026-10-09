@@ -68,14 +68,14 @@ interface ChunkedUpload {
   timer?: NodeJS.Timeout
 }
 
-export type ChunkOutcome =
+type ChunkOutcome =
   | { kind: 'accepted'; offset: number }
   | { kind: 'conflict'; offset: number }
   | { kind: 'refused'; status: number; reason: string }
   | { kind: 'finished'; admitted: Admitted; result: ForwardResult; repeat: boolean }
   | { kind: 'gone' }
 
-export interface ChunkedUploads {
+interface ChunkedUploads {
   /** Uploads still sending to Immich for the share with this id. */
   openFor: (shareId: string) => number
   start: (admitted: Admitted, shareKey: string) => string
