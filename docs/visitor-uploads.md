@@ -372,4 +372,5 @@ Three reasons, in order of importance:
 The upload service counts files by the IP address that a request comes from. Behind a reverse proxy, every request
 comes from the proxy's IP address, so the service cannot tell one visitor from another, and
 [`upload.rateLimit`](/config/upload-service#ratelimit) applies to all visitors of a share together. To limit each
-visitor separately, set [`trustProxy`](/config/ipp-options#trustproxy), or set a rate limit in your reverse proxy.
+visitor separately, set [`trustProxy`](/config/ipp-options#trustproxy) or
+[`IPP_TRUST_PROXY`](/config/environment-variables#ipp-trust-proxy), or set a rate limit in your reverse proxy.

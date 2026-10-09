@@ -79,7 +79,8 @@ size or type, does not count.
 The service counts files by the IP address that a request comes from. If the service is behind a reverse proxy, every
 request comes from the proxy's IP address, so the service cannot tell one visitor from another. All visitors of a
 share then use the same count. To give each visitor their own count, set
-[`trustProxy`](/config/ipp-options#trustproxy).
+[`trustProxy`](/config/ipp-options#trustproxy) or
+[`IPP_TRUST_PROXY`](/config/environment-variables#ipp-trust-proxy).
 
 ## `byteBudget`
 

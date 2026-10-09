@@ -99,7 +99,8 @@ export type Admit = (
  * upload has been answered when this returns undefined.
  */
 export function createUploadAdmission(): Admit {
-  // Keyed on address and share. The address is the reverse proxy's unless `ipp.trustProxy` is set.
+  // Keyed on address and share. The address is the reverse proxy's unless `ipp.trustProxy` or
+  // IPP_TRUST_PROXY is set: then req.ip is the forwarded visitor address.
   const rate = createWindowBudget({ limit: rateLimit(), windowMs: 60_000 })
   const budget = createWindowBudget({ limit: byteBudget(), windowMs: 60 * 60_000 })
   const maxBytes = maxFileSize()
