@@ -39,7 +39,12 @@ export interface Planet {
  * is in degrees per second; `idleMs` is how long the view waits after the last
  * touch before it resumes spinning.
  */
-export function createPlanet (canvas: HTMLCanvasElement, urls: string[], speed: () => number, idleMs: number): Planet | null {
+export function createPlanet(
+  canvas: HTMLCanvasElement,
+  urls: string[],
+  speed: () => number,
+  idleMs: number
+): Planet | null {
   const gl = canvas.getContext('webgl2')
   if (!gl) return null
 
@@ -67,7 +72,7 @@ export function createPlanet (canvas: HTMLCanvasElement, urls: string[], speed: 
   let zoom = 0.55
   let last = 0
   let lastInput = 0
-  const pointers = new Map<number, { x: number, y: number }>()
+  const pointers = new Map<number, { x: number; y: number }>()
 
   const image = new Image()
   image.onload = () => {
@@ -100,7 +105,8 @@ export function createPlanet (canvas: HTMLCanvasElement, urls: string[], speed: 
     if (!visible) return
     const dt = (now - last) / 1000
     last = now
-    if (!pointers.size && speed() && Date.now() - lastInput > idleMs) yaw += speed() * Math.PI / 180 * dt
+    if (!pointers.size && speed() && Date.now() - lastInput > idleMs)
+      yaw += ((speed() * Math.PI) / 180) * dt
     const ratio = Math.min(window.devicePixelRatio || 1, 2)
     const w = Math.floor(canvas.clientWidth * ratio)
     const h = Math.floor(canvas.clientHeight * ratio)
@@ -135,7 +141,7 @@ export function createPlanet (canvas: HTMLCanvasElement, urls: string[], speed: 
     if (pointers.size === 2) {
       const before = pinchDistance()
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      zoom = clampZoom(zoom * pinchDistance() / before)
+      zoom = clampZoom((zoom * pinchDistance()) / before)
     } else {
       yaw -= (e.clientX - p.x) * 0.005
       zoom = clampZoom(zoom * Math.exp(-(e.clientY - p.y) * 0.004))
@@ -153,18 +159,18 @@ export function createPlanet (canvas: HTMLCanvasElement, urls: string[], speed: 
   }
 
   return {
-    show () {
+    show() {
       canvas.style.display = 'block'
       visible = true
       last = performance.now()
       lastInput = Date.now()
       requestAnimationFrame(frame)
     },
-    hide () {
+    hide() {
       visible = false
       canvas.style.display = 'none'
     },
-    destroy () {
+    destroy() {
       visible = false
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }

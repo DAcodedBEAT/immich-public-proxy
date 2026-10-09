@@ -3,7 +3,7 @@ import { Asset, AssetType, KeyType, loadConfig, SharedLink } from '@ipp/core'
 import { isPanorama } from '../src/gallery/exif'
 import { buildAssetMetadata } from '../src/gallery/metadata'
 
-function setConfig (config: unknown) {
+function setConfig(config: unknown) {
   process.env.CONFIG = JSON.stringify(config)
   loadConfig()
 }

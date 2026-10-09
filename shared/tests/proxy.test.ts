@@ -9,7 +9,7 @@ import { applyTrustProxy, trustProxySetting } from '../src/proxy'
   a header the visitor writes.
 */
 
-function configure (trustProxy: unknown) {
+function configure(trustProxy: unknown) {
   process.env.CONFIG = JSON.stringify({ ipp: { trustProxy } })
   loadConfig()
 }
@@ -63,9 +63,15 @@ describe('trustProxySetting', () => {
 
 describe('applyTrustProxy', () => {
   /** The address Express reports for a request that came through one proxy at 10.0.0.1. */
-  function addressSeen (app: express.Express, forwardedFor: string): string {
+  function addressSeen(app: express.Express, forwardedFor: string): string {
     const trust = app.get('trust proxy fn') as (address: string, hop: number) => boolean
-    const chain = ['10.0.0.1', ...forwardedFor.split(',').map(entry => entry.trim()).reverse()]
+    const chain = [
+      '10.0.0.1',
+      ...forwardedFor
+        .split(',')
+        .map(entry => entry.trim())
+        .reverse()
+    ]
     let hop = 0
     while (hop < chain.length - 1 && trust(chain[hop], hop)) hop++
     return chain[hop]

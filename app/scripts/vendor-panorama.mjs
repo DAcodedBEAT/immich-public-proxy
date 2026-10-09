@@ -24,20 +24,22 @@ const require = createRequire(join(appDir, 'package.json'))
  * The folder and the manifest of an installed package. Neither package
  * exports its `package.json`, so this walks up from the main entry.
  */
-function installed (name) {
+function installed(name) {
   let dir = dirname(require.resolve(name))
-  while (!existsSync(join(dir, 'package.json')) || readManifest(dir).name !== name) dir = dirname(dir)
+  while (!existsSync(join(dir, 'package.json')) || readManifest(dir).name !== name)
+    dir = dirname(dir)
   return { dir, version: readManifest(dir).version }
 }
 
-function readManifest (dir) {
+function readManifest(dir) {
   return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
 }
 
 const PSV = '@photo-sphere-viewer/core'
 const psv = installed(PSV)
 const three = installed('three')
-const header = `/* Photo Sphere Viewer ${psv.version} with three.js ${three.version}, ` +
+const header =
+  `/* Photo Sphere Viewer ${psv.version} with three.js ${three.version}, ` +
   `bundled by esbuild ${esbuildVersion}. Built by app/scripts/vendor-panorama.mjs, do not edit. */`
 
 const shared = {
@@ -64,6 +66,15 @@ await build({
   banner: { css: header }
 })
 
-writeFileSync(join(outDir, 'LICENSE'), [[PSV, psv], ['three', three]].map(([name, { dir, version }]) =>
-  `${name} ${version}\n\n${readFileSync(join(dir, 'LICENSE'), 'utf8').trim()}\n`
-).join('\n' + '-'.repeat(72) + '\n\n'))
+writeFileSync(
+  join(outDir, 'LICENSE'),
+  [
+    [PSV, psv],
+    ['three', three]
+  ]
+    .map(
+      ([name, { dir, version }]) =>
+        `${name} ${version}\n\n${readFileSync(join(dir, 'LICENSE'), 'utf8').trim()}\n`
+    )
+    .join('\n' + '-'.repeat(72) + '\n\n')
+)

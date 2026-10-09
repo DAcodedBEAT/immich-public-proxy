@@ -1,4 +1,12 @@
-import { AssetType, getConfigOption, getNumericConfigOption, renderPage, SharedLink, title, toString } from '@ipp/core'
+import {
+  AssetType,
+  getConfigOption,
+  getNumericConfigOption,
+  renderPage,
+  SharedLink,
+  title,
+  toString
+} from '@ipp/core'
 import { photoUrl, videoUrl } from '../immich'
 import { Response } from 'express-serve-static-core'
 import { ImageSize } from '../types'
@@ -17,7 +25,7 @@ import { displayDimensions, isPanorama, metadataGroupActive, pickExif } from './
  * @param share - Immich `shared-link` containing the assets to show in the gallery
  * @param [openItem] - Immediately open the lightbox to the Nth item when the gallery loads
  */
-export async function gallery (res: Response, share: SharedLink, openItem?: number) {
+export async function gallery(res: Response, share: SharedLink, openItem?: number) {
   // publicBaseUrl is used for the og:image, which requires a fully qualified URL.
   // You can specify this in your docker-compose file via the PUBLIC_BASE_URL env var.
   const publicBaseUrl = process.env.PUBLIC_BASE_URL || requestBaseUrl(res)
@@ -36,11 +44,16 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
   // it: web `fullsize` resolves to `/original`, which Immich refuses unless the
   // share's own download toggle (`share.allowDownload`) is on. Deliberately
   // independent of IPP's `allowDownload` config.
-  const zoomUpgrade = getConfigOption('ipp.maxZoomQuality', 'preview') === 'fullsize' && share.allowDownload !== false
+  const zoomUpgrade =
+    getConfigOption('ipp.maxZoomQuality', 'preview') === 'fullsize' && share.allowDownload !== false
   const motionPhotos = !!getConfigOption('ipp.motionPhotos', true)
-  const descriptionInCaption = shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.caption', false)
-  const descriptionInSidebar = shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.sidebar', false)
-  const sidebarHasContent = shareMetadataAllowed && (descriptionInSidebar || metadataGroupActive('exif') || metadataGroupActive('location'))
+  const descriptionInCaption =
+    shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.caption', false)
+  const descriptionInSidebar =
+    shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.sidebar', false)
+  const sidebarHasContent =
+    shareMetadataAllowed &&
+    (descriptionInSidebar || metadataGroupActive('exif') || metadataGroupActive('location'))
 
   const items: GalleryItem[] = share.assets.map((asset, index): GalleryItem => {
     let videoData: string | undefined
@@ -65,19 +78,22 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
     // original on its own (their preview is a static frame).
     const previewUrl = photoUrl(share.key, asset.id, ImageSize.preview)
     // Still images only - gif/video are already served at their highest tier.
-    const fullUrl = zoomUpgrade && asset.type === AssetType.image && !requiresOriginal(asset)
-      ? photoUrl(share.key, asset.id, ImageSize.fullsize)
-      : undefined
+    const fullUrl =
+      zoomUpgrade && asset.type === AssetType.image && !requiresOriginal(asset)
+        ? photoUrl(share.key, asset.id, ImageSize.fullsize)
+        : undefined
     // Motion photo clip, served through the video route under the same key.
-    const motionUrl = motionPhotos && asset.type === AssetType.image && asset.livePhotoVideoId
-      ? videoUrl(share.key, asset.livePhotoVideoId)
-      : undefined
+    const motionUrl =
+      motionPhotos && asset.type === AssetType.image && asset.livePhotoVideoId
+        ? videoUrl(share.key, asset.livePhotoVideoId)
+        : undefined
     // Plain text; the client uses textContent so no escaping needed here.
     // Description is included if EITHER surface (caption or sidebar) wants it.
     const descriptionEnabled = descriptionInCaption || descriptionInSidebar
-    const itemDescription = descriptionEnabled && typeof asset?.exifInfo?.description === 'string'
-      ? asset.exifInfo.description
-      : ''
+    const itemDescription =
+      descriptionEnabled && typeof asset?.exifInfo?.description === 'string'
+        ? asset.exifInfo.description
+        : ''
 
     const { width, height } = displayDimensions(asset)
 
@@ -118,9 +134,12 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
   // Guard against an operator setting ipp.lightbox.options to a non-object;
   // a string would otherwise spread character-by-character into PhotoSwipe.
   const rawLightboxOptions = getConfigOption('ipp.lightbox.options', {})
-  const lightboxOptions: Record<string, unknown> = (rawLightboxOptions && typeof rawLightboxOptions === 'object' && !Array.isArray(rawLightboxOptions))
-    ? rawLightboxOptions as Record<string, unknown>
-    : {}
+  const lightboxOptions: Record<string, unknown> =
+    rawLightboxOptions &&
+    typeof rawLightboxOptions === 'object' &&
+    !Array.isArray(rawLightboxOptions)
+      ? (rawLightboxOptions as Record<string, unknown>)
+      : {}
   const props: GalleryProps = {
     items,
     title: title(share),
@@ -166,7 +185,7 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
  * cached per Host, so a forged Host can't put its own og:image URL into a
  * shared cache for other visitors.
  */
-function requestBaseUrl (res: Response): string {
+function requestBaseUrl(res: Response): string {
   res.vary('Host')
   return res.req.protocol + '://' + res.req.headers.host
 }
@@ -174,6 +193,6 @@ function requestBaseUrl (res: Response): string {
 /**
  * Get the Immich shared link description (album-level, not per-asset).
  */
-function description (share: SharedLink) {
+function description(share: SharedLink) {
   return share?.album?.description || ''
 }

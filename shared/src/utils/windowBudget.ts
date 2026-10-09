@@ -1,8 +1,6 @@
 import { TtlLruCache } from './ttlLruCache'
 
-export type Admission =
-  | { ok: true, release: () => void }
-  | { ok: false, retryAfterSeconds: number }
+export type Admission = { ok: true; release: () => void } | { ok: false; retryAfterSeconds: number }
 
 interface Window {
   used: number
@@ -21,7 +19,11 @@ interface Window {
  * or less means no limit. `limit` may be a function, read on each call, for
  * a budget that is built at import time, before the config is loaded.
  */
-export function createWindowBudget (opts: { limit: number | (() => number), windowMs: number, maxKeys?: number }): (key: string, amount?: number) => Admission {
+export function createWindowBudget(opts: {
+  limit: number | (() => number)
+  windowMs: number
+  maxKeys?: number
+}): (key: string, amount?: number) => Admission {
   const windows = new TtlLruCache<Window>({
     // Twice the window, so the cache never drops an entry while its window is open
     ttlMs: opts.windowMs * 2,
@@ -29,7 +31,7 @@ export function createWindowBudget (opts: { limit: number | (() => number), wind
   })
   const unlimited: Admission = { ok: true, release: () => {} }
 
-  return function admit (key: string, amount = 1): Admission {
+  return function admit(key: string, amount = 1): Admission {
     const limit = typeof opts.limit === 'function' ? opts.limit() : opts.limit
     if (limit <= 0) return unlimited
     const now = Date.now()

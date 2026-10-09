@@ -15,7 +15,7 @@ import { createWindowBudget } from './utils/windowBudget'
 // Extend the Request type with a `password` property
 declare module 'express-serve-static-core' {
   interface Request {
-    password?: string;
+    password?: string
   }
 }
 
@@ -35,7 +35,7 @@ export interface SessionOptions {
  * Cookie-session middleware holding the encrypted share passwords. The
  * signing secret is random per process, so a restart signs every visitor out.
  */
-export function sessionMiddleware ({ name, path = '/' }: SessionOptions) {
+export function sessionMiddleware({ name, path = '/' }: SessionOptions) {
   return cookieSession({
     name,
     path,
@@ -48,7 +48,7 @@ export function sessionMiddleware ({ name, path = '/' }: SessionOptions) {
 /**
  * Middleware to decode the encrypted data stored in the session cookie
  */
-export function decodeCookie (req: Request, _res: Response, next: NextFunction) {
+export function decodeCookie(req: Request, _res: Response, next: NextFunction) {
   const shareKey = req.params.key
   const unlock = shareKey ? liveUnlock(req.session?.[shareKey]) : undefined
   if (unlock) req.password = unlock.password
@@ -60,12 +60,12 @@ interface Unlock {
   expires: string
 }
 
-function liveUnlock (entry: { iv?: unknown, cr?: unknown } | undefined): Unlock | undefined {
+function liveUnlock(entry: { iv?: unknown; cr?: unknown } | undefined): Unlock | undefined {
   if (!entry?.iv || !entry?.cr) return
   try {
     const unlock = JSON.parse(decrypt({ iv: toString(entry.iv), cr: toString(entry.cr) }))
     if (unlock?.expires && dayjs(unlock.expires) > dayjs()) return unlock
-  } catch (e) { }
+  } catch (e) {}
 }
 
 // cookie-session base64-encodes the session, so this keeps the cookie under browsers' 4096 bytes
@@ -76,7 +76,7 @@ const MAX_SESSION_BYTES = 2900
  * refuses a cookie over 4096 bytes but still takes the new signature cookie,
  * which then fails to verify and signs the visitor out of every share.
  */
-function fitSession (session: NonNullable<Request['session']>) {
+function fitSession(session: NonNullable<Request['session']>) {
   for (const key of Object.keys(session)) {
     if (!liveUnlock(session[key])) delete session[key]
   }
@@ -95,13 +95,15 @@ function fitSession (session: NonNullable<Request['session']>) {
  * managing user session data. The data is provided to the server by the
  * user's browser in its encrypted state.
  */
-export function storeUnlock (req: Request, key: string, password: string) {
+export function storeUnlock(req: Request, key: string, password: string) {
   if (!req.session) return
   delete req.session[key] // re-added last, so it counts as the newest
-  req.session[key] = encrypt(JSON.stringify({
-    password,
-    expires: dayjs().add(1, 'hour').format()
-  }))
+  req.session[key] = encrypt(
+    JSON.stringify({
+      password,
+      expires: dayjs().add(1, 'hour').format()
+    })
+  )
   fitSession(req.session)
 }
 
@@ -109,7 +111,7 @@ export function storeUnlock (req: Request, key: string, password: string) {
  * Give `toKey` the same unlock as `fromKey`. Copying the encrypted entry
  * keeps its expiry, so a second key can't outlive the unlock it came from.
  */
-export function copyUnlock (req: Request, fromKey: string, toKey: string) {
+export function copyUnlock(req: Request, fromKey: string, toKey: string) {
   if (!req.session?.[fromKey]) return
   req.session[toKey] = req.session[fromKey]
   fitSession(req.session)
@@ -144,10 +146,14 @@ const unlockLimit = createWindowBudget({
  * the hash, so a slug never shares a count with a key.
  */
 const unlockLimitKey = (address: string | undefined, key: string, keyType: KeyType) => {
-  const share = keyType === KeyType.key
-    ? Buffer.from(key, key.length === 100 ? 'hex' : 'base64url').toString('hex')
-    : key
-  return crypto.createHash('sha256').update(JSON.stringify([address, keyType, share])).digest('base64')
+  const share =
+    keyType === KeyType.key
+      ? Buffer.from(key, key.length === 100 ? 'hex' : 'base64url').toString('hex')
+      : key
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify([address, keyType, share]))
+    .digest('base64')
 }
 
 /**
@@ -163,7 +169,12 @@ const unlockLimitKey = (address: string | undefined, key: string, keyType: KeyTy
 export const unlockHandler = asyncHandler(async (req: Request, res: Response) => {
   const { key, password, keyType: type } = req.body ?? {}
   const keyType = type === KeyType.slug ? KeyType.slug : KeyType.key
-  if (typeof key !== 'string' || !isKey(key, keyType) || typeof password !== 'string' || !password) {
+  if (
+    typeof key !== 'string' ||
+    !isKey(key, keyType) ||
+    typeof password !== 'string' ||
+    !password
+  ) {
     res.send()
     return
   }
@@ -192,7 +203,7 @@ export const unlockHandler = asyncHandler(async (req: Request, res: Response) =>
  * the page doesn't keep saying "Invalid password". The caller still renders
  * the password page.
  */
-export function invalidPasswordResponse (req: Request, res: Response, key: string) {
+export function invalidPasswordResponse(req: Request, res: Response, key: string) {
   log('Invalid password for key ' + key)
   res.status(401)
   if (req.session) delete req.session[key]

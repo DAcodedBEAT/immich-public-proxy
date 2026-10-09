@@ -20,12 +20,19 @@ describe('fetchSharedLink', () => {
   })
 
   it('is an invalid link when Immich cannot be reached', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed') }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed')
+      })
+    )
     expect(await fetchSharedLink('some-key')).toEqual({ valid: false })
   })
 
   it('asks Immich for a slug exactly as the visitor typed it', async () => {
-    const fetch = vi.fn(async () => { throw new TypeError('fetch failed') })
+    const fetch = vi.fn(async () => {
+      throw new TypeError('fetch failed')
+    })
     vi.stubGlobal('fetch', fetch)
     await fetchSharedLink('new zealand/字 😀&key=x', KeyType.slug)
     const url = new URL(fetch.mock.calls[0][0] as string)
@@ -42,7 +49,16 @@ describe('isKey', () => {
   })
 
   it('takes any non-empty slug, as Immich does', () => {
-    for (const slug of ['α', '字', '😀', 'new zealand', 'new.zealand', 'foo/bar', '../etc', '%41']) {
+    for (const slug of [
+      'α',
+      '字',
+      '😀',
+      'new zealand',
+      'new.zealand',
+      'foo/bar',
+      '../etc',
+      '%41'
+    ]) {
       expect(isKey(slug, KeyType.slug)).toBe(true)
     }
     expect(isKey('', KeyType.slug)).toBe(false)

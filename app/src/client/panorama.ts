@@ -28,8 +28,10 @@ interface PswpInstance {
   currIndex: number
   currSlide?: PswpSlide
   element: HTMLElement
-  viewportSize: { x: number, y: number }
-  options: { paddingFn?: (viewportSize: { x: number, y: number }, data: unknown, index: number) => Padding }
+  viewportSize: { x: number; y: number }
+  options: {
+    paddingFn?: (viewportSize: { x: number; y: number }, data: unknown, index: number) => Padding
+  }
   on: (event: string, cb: () => void) => void
   ui: { registerElement: (config: Record<string, unknown>) => void }
 }
@@ -52,7 +54,12 @@ interface View {
 // Set on the PhotoSwipe element while a 360 view is up, so CSS can show the arrows
 const PANORAMA_CLASS = 'pswp--panorama'
 // Degrees per second
-const SPIN_LEVELS: Array<[string, number]> = [['Off', 0], ['Slow', 2], ['Medium', 6], ['Fast', 14]]
+const SPIN_LEVELS: Array<[string, number]> = [
+  ['Off', 0],
+  ['Slow', 2],
+  ['Medium', 6],
+  ['Fast', 14]
+]
 // The view resumes its spin after this long without input
 const IDLE_MS = 4000
 
@@ -73,10 +80,11 @@ const refreshButtons = () => buttonRefreshers.forEach(refresh => refresh())
   viewer loads from the same versioned path as the rest of the client and a
   release never mixes with a cached copy of an older one.
 */
-const vendorUrl = (file: string) => new URL('../../photo-sphere-viewer/' + file, import.meta.url).href
+const vendorUrl = (file: string) =>
+  new URL('../../photo-sphere-viewer/' + file, import.meta.url).href
 
 /** Load the viewer bundle and its stylesheet, once. A failed load is tried again on the next panorama slide. */
-function loadViewer (): Promise<typeof Viewer> {
+function loadViewer(): Promise<typeof Viewer> {
   if (!loading) {
     const css = document.createElement('link')
     css.rel = 'stylesheet'
@@ -87,7 +95,9 @@ function loadViewer (): Promise<typeof Viewer> {
       css.onerror = () => reject(new Error('The 360 viewer stylesheet failed to load'))
     })
     document.head.appendChild(css)
-    loading = Promise.all([import(vendorUrl('photo-sphere-viewer.esm.js')), styled]).then(([module]) => module.Viewer)
+    loading = Promise.all([import(vendorUrl('photo-sphere-viewer.esm.js')), styled]).then(
+      ([module]) => module.Viewer
+    )
     loading.catch(() => {
       css.remove()
       loading = null
@@ -96,14 +106,17 @@ function loadViewer (): Promise<typeof Viewer> {
   return loading
 }
 
-function element<K extends keyof HTMLElementTagNameMap> (tag: K, className: string): HTMLElementTagNameMap[K] {
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string
+): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag)
   el.className = className
   return el
 }
 
 /** Take the 360 view down. With a `slide`, only when the view is on that slide. */
-function unmount (slide?: PswpSlide): void {
+function unmount(slide?: PswpSlide): void {
   if (!view || (slide && view.slide !== slide)) return
   view.destroy()
   view = null
@@ -111,7 +124,7 @@ function unmount (slide?: PswpSlide): void {
 }
 
 /** Put a 360 view on `slide` when it is the current slide and its photo is a panorama. */
-function mount (pswp: PswpInstance, slide: PswpSlide): void {
+function mount(pswp: PswpInstance, slide: PswpSlide): void {
   const item: GalleryItem | undefined = state.items[slide.index]
   const holder = slide.holderElement
   if (!item?.panorama || !slide.isActive || !holder || view?.slide === slide) return
@@ -137,7 +150,9 @@ function mount (pswp: PswpInstance, slide: PswpSlide): void {
   let lastFrame = 0
   let frameRequest = 0
 
-  const onInput = () => { lastInput = Date.now() }
+  const onInput = () => {
+    lastInput = Date.now()
+  }
   const onPointerDown = () => {
     pointerDown = true
     onInput()
@@ -163,20 +178,24 @@ function mount (pswp: PswpInstance, slide: PswpSlide): void {
     if (!viewer || !ready || current.planetShown || pointerDown || !spinSpeed()) return
     if (Date.now() - lastInput < IDLE_MS) return
     const { yaw, pitch } = viewer.getPosition()
-    viewer.rotate({ yaw: yaw + spinSpeed() * Math.PI / 180 * seconds, pitch })
+    viewer.rotate({ yaw: yaw + ((spinSpeed() * Math.PI) / 180) * seconds, pitch })
   }
 
   // The full-size image can be refused (e.g. share download off); the preview always loads
-  const sources = item.fullUrl && item.fullUrl !== item.previewUrl ? [item.fullUrl, item.previewUrl] : [item.previewUrl]
-  const load = (active: Viewer, index: number): Promise<unknown> => active.setPanorama(sources[index]).catch(err => {
-    if (destroyed || index + 1 >= sources.length) throw err
-    return load(active, index + 1)
-  })
+  const sources =
+    item.fullUrl && item.fullUrl !== item.previewUrl
+      ? [item.fullUrl, item.previewUrl]
+      : [item.previewUrl]
+  const load = (active: Viewer, index: number): Promise<unknown> =>
+    active.setPanorama(sources[index]).catch(err => {
+      if (destroyed || index + 1 >= sources.length) throw err
+      return load(active, index + 1)
+    })
 
   const current: View = {
     slide,
     planetShown: false,
-    togglePlanet () {
+    togglePlanet() {
       if (!planet) {
         planet = createPlanet(canvas, sources, spinSpeed, IDLE_MS)
         if (!planet) {
@@ -194,15 +213,15 @@ function mount (pswp: PswpInstance, slide: PswpSlide): void {
         onInput()
       }
     },
-    resumeSpin () {
+    resumeSpin() {
       lastInput = 0
     },
-    place () {
+    place() {
       const pad = pswp.options.paddingFn?.(pswp.viewportSize, slide.data, slide.index)
       root.style.inset = pad ? `${pad.top}px ${pad.right}px ${pad.bottom}px ${pad.left}px` : '0'
       viewer?.autoSize()
     },
-    destroy () {
+    destroy() {
       destroyed = true
       cancelAnimationFrame(frameRequest)
       window.removeEventListener('pointerup', onPointerUp)
@@ -223,29 +242,39 @@ function mount (pswp: PswpInstance, slide: PswpSlide): void {
   current.place()
   refreshButtons()
 
-  loadViewer().then(ViewerClass => {
-    if (destroyed) return
-    // The same settings as Immich's viewer
-    viewer = new ViewerClass({
-      container: sphere,
-      navbar: false,
-      touchmoveTwoFingers: false,
-      mousewheelCtrlKey: false,
-      minFov: 15,
-      maxFov: 90,
-      fisheye: false
+  loadViewer()
+    .then(ViewerClass => {
+      if (destroyed) return
+      // The same settings as Immich's viewer
+      viewer = new ViewerClass({
+        container: sphere,
+        navbar: false,
+        touchmoveTwoFingers: false,
+        mousewheelCtrlKey: false,
+        minFov: 15,
+        maxFov: 90,
+        fisheye: false
+      })
+      frameRequest = requestAnimationFrame(spin)
+      return load(viewer, 0).then(() => {
+        ready = true
+      })
     })
-    frameRequest = requestAnimationFrame(spin)
-    return load(viewer, 0).then(() => { ready = true })
-  }).catch(() => {
-    // The viewer shows its own message when the image fails. Without the
-    // viewer itself, the flat image is the best that is left.
-    if (!viewer) unmount(slide)
-  })
+    .catch(() => {
+      // The viewer shows its own message when the image fails. Without the
+      // viewer itself, the flat image is the best that is left.
+      if (!viewer) unmount(slide)
+    })
 }
 
 /** Register a round toolbar button that shows only on panorama slides. */
-function registerButton (pswp: PswpInstance, name: string, html: string, render: (el: HTMLElement) => void, onClick: () => void): void {
+function registerButton(
+  pswp: PswpInstance,
+  name: string,
+  html: string,
+  render: (el: HTMLElement) => void,
+  onClick: () => void
+): void {
   pswp.ui.registerElement({
     name,
     order: 7, // After the preloader, which pushes it to the right
@@ -267,7 +296,7 @@ function registerButton (pswp: PswpInstance, name: string, html: string, render:
   })
 }
 
-function describe (el: HTMLElement, label: string): void {
+function describe(el: HTMLElement, label: string): void {
   el.setAttribute('aria-label', label)
   el.setAttribute('title', label)
 }
@@ -277,7 +306,7 @@ function describe (el: HTMLElement, label: string): void {
  * lazy album item is known as a panorama only once its detail arrives, so the
  * view can also come up a moment after the slide does.
  */
-export function registerPanorama (lightbox: LightboxInstance): void {
+export function registerPanorama(lightbox: LightboxInstance): void {
   lightbox.on('slideActivate', ({ slide }: { slide: PswpSlide }) => mount(lightbox.pswp, slide))
   lightbox.on('slideDeactivate', ({ slide }: { slide: PswpSlide }) => unmount(slide))
   lightbox.on('slideDestroy', ({ slide }: { slide: PswpSlide }) => unmount(slide))
@@ -290,25 +319,37 @@ export function registerPanorama (lightbox: LightboxInstance): void {
     buttonRefreshers = []
 
     // The speed is the one state an icon can't show, so this button keeps a word
-    registerButton(pswp, 'spin-button', ICON_SPIN + '<span class="ipp-spin__speed"></span>', el => {
-      const [label, speed] = SPIN_LEVELS[spinLevel]
-      const word = el.querySelector('.ipp-spin__speed')
-      if (word) word.textContent = label
-      el.classList.toggle('ipp-spin--off', !speed)
-      describe(el, 'Spin speed: ' + label)
-    }, () => {
-      spinLevel = (spinLevel + 1) % SPIN_LEVELS.length
-      // A new speed must show at once, also just after a drag
-      view?.resumeSpin()
-    })
+    registerButton(
+      pswp,
+      'spin-button',
+      ICON_SPIN + '<span class="ipp-spin__speed"></span>',
+      el => {
+        const [label, speed] = SPIN_LEVELS[spinLevel]
+        const word = el.querySelector('.ipp-spin__speed')
+        if (word) word.textContent = label
+        el.classList.toggle('ipp-spin--off', !speed)
+        describe(el, 'Spin speed: ' + label)
+      },
+      () => {
+        spinLevel = (spinLevel + 1) % SPIN_LEVELS.length
+        // A new speed must show at once, also just after a drag
+        view?.resumeSpin()
+      }
+    )
 
-    registerButton(pswp, 'planet-button', ICON_PLANET, el => {
-      const shown = !!view?.planetShown
-      if (planetUnsupported) el.hidden = true
-      el.classList.toggle('ipp-planet--on', shown)
-      el.setAttribute('aria-pressed', String(shown))
-      describe(el, shown ? 'Back to the 360 view' : 'Little planet view')
-    }, () => view?.togglePlanet())
+    registerButton(
+      pswp,
+      'planet-button',
+      ICON_PLANET,
+      el => {
+        const shown = !!view?.planetShown
+        if (planetUnsupported) el.hidden = true
+        el.classList.toggle('ipp-planet--on', shown)
+        el.setAttribute('aria-pressed', String(shown))
+        describe(el, shown ? 'Back to the 360 view' : 'Little planet view')
+      },
+      () => view?.togglePlanet()
+    )
 
     // A lazy album item's detail can arrive after its slide became the current one
     state.slideRefreshers.push(() => {

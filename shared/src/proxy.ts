@@ -15,18 +15,25 @@ export type TrustProxy = false | number | string | string[]
  * whatever the sender wrote, so any visitor could pick the address the rate
  * limits count them under.
  */
-export function trustProxySetting (): TrustProxy {
+export function trustProxySetting(): TrustProxy {
   const configured = getConfigOption('ipp.trustProxy', false)
   if (configured === false || configured === 0 || configured === null) return false
-  if (typeof configured === 'number' && Number.isInteger(configured) && configured > 0) return configured
+  if (typeof configured === 'number' && Number.isInteger(configured) && configured > 0)
+    return configured
   if (typeof configured === 'string' && configured.trim()) return configured
-  if (Array.isArray(configured) && configured.length && configured.every(entry => typeof entry === 'string' && entry.trim())) {
+  if (
+    Array.isArray(configured) &&
+    configured.length &&
+    configured.every(entry => typeof entry === 'string' && entry.trim())
+  ) {
     return configured as string[]
   }
-  log.warn(configured === true
-    ? 'ipp.trustProxy is true, which would let a visitor forge their address. It is ignored. ' +
-      'Use the number of reverse proxies in front of this container, for example 1.'
-    : 'ipp.trustProxy is ignored: it must be a number of proxies, an address or subnet, or a list of them.')
+  log.warn(
+    configured === true
+      ? 'ipp.trustProxy is true, which would let a visitor forge their address. It is ignored. ' +
+          'Use the number of reverse proxies in front of this container, for example 1.'
+      : 'ipp.trustProxy is ignored: it must be a number of proxies, an address or subnet, or a list of them.'
+  )
   return false
 }
 
@@ -36,7 +43,7 @@ export function trustProxySetting (): TrustProxy {
  * rate limit and the unlock limit count by, and `req.protocol` follows
  * `X-Forwarded-Proto`.
  */
-export function applyTrustProxy (app: Application): void {
+export function applyTrustProxy(app: Application): void {
   const setting = trustProxySetting()
   if (setting === false) return
   try {

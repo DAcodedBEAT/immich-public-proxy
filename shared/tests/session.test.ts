@@ -5,11 +5,17 @@ import type { Server } from 'http'
 import type { AddressInfo } from 'net'
 import { loadConfig } from '../src/config/loader'
 import { passwordAccepted } from '../src/immich/share'
-import { copyUnlock, decodeCookie, sessionMiddleware, UNLOCK_WINDOW_MS, unlockHandler } from '../src/session'
+import {
+  copyUnlock,
+  decodeCookie,
+  sessionMiddleware,
+  UNLOCK_WINDOW_MS,
+  unlockHandler
+} from '../src/session'
 
 // The unlock asks Immich whether the password is right. Here every password is, unless a test says otherwise.
 vi.mock('../src/immich/share', async importOriginal => ({
-  ...await importOriginal<typeof import('../src/immich/share')>(),
+  ...(await importOriginal<typeof import('../src/immich/share')>()),
   passwordAccepted: vi.fn(async () => true)
 }))
 
@@ -30,7 +36,7 @@ vi.mock('../src/utils/windowBudget', async importOriginal => {
 })
 
 /** An app with only the unlock route, and a function that posts a body to it. */
-async function unlockServer () {
+async function unlockServer() {
   const app = express()
   app.use(sessionMiddleware({ name: 'test-session' }))
   app.use(express.json())
@@ -39,11 +45,12 @@ async function unlockServer () {
     const listening = app.listen(0, () => resolve(listening))
   })
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port
-  const unlock = (body: unknown): Promise<Response> => fetch(base + '/share/unlock', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  })
+  const unlock = (body: unknown): Promise<Response> =>
+    fetch(base + '/share/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
   return { server, unlock }
 }
 
@@ -54,7 +61,7 @@ describe('unlockHandler', () => {
   let unlock: (body: unknown) => Promise<Response>
 
   beforeAll(async () => {
-    ({ server, unlock } = await unlockServer())
+    ;({ server, unlock } = await unlockServer())
   })
 
   afterEach(() => vi.mocked(passwordAccepted).mockClear())
@@ -112,12 +119,14 @@ describe('unlock limit', () => {
   let unlock: (body: unknown) => Promise<Response>
 
   beforeAll(async () => {
-    ({ server, unlock } = await unlockServer())
+    ;({ server, unlock } = await unlockServer())
   })
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.mocked(passwordAccepted).mockImplementation(async (_keyType, _key, password) => password === 'right')
+    vi.mocked(passwordAccepted).mockImplementation(
+      async (_keyType, _key, password) => password === 'right'
+    )
   })
 
   afterEach(() => {
@@ -131,7 +140,8 @@ describe('unlock limit', () => {
 
   // The default of `ipp.unlockRateLimit`. The keys have 8 characters, so no two decode to the same bytes.
   const LIMIT = 50
-  const wrong = (key: string, times: number) => Promise.all(Array.from({ length: times }, () => unlock({ key, password: 'wrong' })))
+  const wrong = (key: string, times: number) =>
+    Promise.all(Array.from({ length: times }, () => unlock({ key, password: 'wrong' })))
 
   it('answers 401 for a wrong password and stores nothing', async () => {
     const res = await unlock({ key: 'limit-aa', password: 'wrong' })
@@ -151,7 +161,8 @@ describe('unlock limit', () => {
   })
 
   it('does not count a right password', async () => {
-    for (let n = 0; n < 15; n++) expect((await unlock({ key: 'limit-cc', password: 'right' })).status).toBe(200)
+    for (let n = 0; n < 15; n++)
+      expect((await unlock({ key: 'limit-cc', password: 'right' })).status).toBe(200)
     expect((await wrong('limit-cc', LIMIT)).every(res => res.status === 401)).toBe(true)
   })
 
@@ -167,30 +178,37 @@ describe('unlock limit', () => {
     has four base64url spellings, and its 100-character hex form takes each
     letter in either case. Each spelling must take from the one count.
   */
-  function spellings () {
+  function spellings() {
     const bytes = crypto.randomBytes(50)
     const issued = bytes.toString('base64url')
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
     const last = alphabet.indexOf(issued.at(-1)!) & ~3
     const base64 = [0, 1, 2, 3].map(bits => issued.slice(0, -1) + alphabet[last | bits])
     const hex = bytes.toString('hex')
-    const mixed = [...hex].map((c, i) => i % 2 ? c.toUpperCase() : c).join('')
+    const mixed = [...hex].map((c, i) => (i % 2 ? c.toUpperCase() : c)).join('')
     const all = [...base64, hex, hex.toUpperCase(), mixed]
-    for (const key of all) expect(Buffer.from(key, key.length === 100 ? 'hex' : 'base64url')).toEqual(bytes)
+    for (const key of all)
+      expect(Buffer.from(key, key.length === 100 ? 'hex' : 'base64url')).toEqual(bytes)
     expect(new Set(all).size).toBe(all.length)
     return all
   }
 
   it('counts every spelling of a key as one share', async () => {
     const all = spellings()
-    const guesses = Array.from({ length: LIMIT }, (_, n) => unlock({ key: all[n % all.length], password: 'wrong' }))
+    const guesses = Array.from({ length: LIMIT }, (_, n) =>
+      unlock({ key: all[n % all.length], password: 'wrong' })
+    )
     expect((await Promise.all(guesses)).every(res => res.status === 401)).toBe(true)
     for (const key of all) expect((await unlock({ key, password: 'right' })).status).toBe(429)
     expect((await unlock({ key: spellings()[0], password: 'right' })).status).toBe(200)
   })
 
   it('counts a slug apart from a key with the same string', async () => {
-    await Promise.all(Array.from({ length: LIMIT }, () => unlock({ key: 'limit-ii', keyType: 'slug', password: 'wrong' })))
+    await Promise.all(
+      Array.from({ length: LIMIT }, () =>
+        unlock({ key: 'limit-ii', keyType: 'slug', password: 'wrong' })
+      )
+    )
     expect((await unlock({ key: 'limit-ii', keyType: 'slug', password: 'right' })).status).toBe(429)
     expect((await unlock({ key: 'limit-ii', password: 'right' })).status).toBe(200)
   })
@@ -227,12 +245,19 @@ describe('unlock limit', () => {
 })
 
 /** A request with the browser's cookie handling: a cookie over 4096 bytes is refused. */
-async function request (base: string, cookies: Record<string, string>, path: string, body?: unknown): Promise<string> {
+async function request(
+  base: string,
+  cookies: Record<string, string>,
+  path: string,
+  body?: unknown
+): Promise<string> {
   const res = await fetch(base + path, {
     method: body ? 'POST' : 'GET',
     headers: {
       'Content-Type': 'application/json',
-      Cookie: Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; ')
+      Cookie: Object.entries(cookies)
+        .map(([k, v]) => k + '=' + v)
+        .join('; ')
     },
     body: body ? JSON.stringify(body) : undefined
   })
@@ -283,7 +308,7 @@ describe('copyUnlock', () => {
 
   const send = (path: string, body?: unknown) => request(base, cookies, path, body)
 
-  async function unlockSlug () {
+  async function unlockSlug() {
     await send('/share/unlock', { key: 'my-slug', password: 'hunter2' })
     return send('/s/my-slug')
   }
@@ -346,7 +371,8 @@ describe('session size', () => {
   const shareKey = (n: number) => 'share-key-' + n + '-' + 'x'.repeat(50)
 
   it('forgets the oldest unlocks instead of outgrowing the cookie', async () => {
-    for (let n = 0; n < 20; n++) await send('/share/unlock', { key: shareKey(n), password: 'password-' + n })
+    for (let n = 0; n < 20; n++)
+      await send('/share/unlock', { key: shareKey(n), password: 'password-' + n })
     expect(await send('/share/' + shareKey(19))).toBe('password-19')
     expect(await send('/share/' + shareKey(15))).toBe('password-15')
     expect(await send('/share/' + shareKey(0))).toBe('')
@@ -354,14 +380,16 @@ describe('session size', () => {
 
   it('counts the bytes of a slug, not its characters', async () => {
     const slug = (n: number) => n + '-' + '字'.repeat(100)
-    for (let n = 0; n < 20; n++) await send('/share/unlock', { key: slug(n), keyType: 'slug', password: 'password-' + n })
+    for (let n = 0; n < 20; n++)
+      await send('/share/unlock', { key: slug(n), keyType: 'slug', password: 'password-' + n })
     expect(await send('/share/' + encodeURIComponent(slug(19)))).toBe('password-19')
   })
 
   it('drops expired unlocks when storing a new one', async () => {
     await send('/share/unlock', { key: shareKey(0), password: 'hunter2' })
     const oneUnlock = cookies['test-session'].length
-    for (let n = 1; n < 8; n++) await send('/share/unlock', { key: shareKey(n), password: 'hunter2' })
+    for (let n = 1; n < 8; n++)
+      await send('/share/unlock', { key: shareKey(n), password: 'hunter2' })
     vi.setSystemTime(2 * HOUR)
     await send('/share/unlock', { key: shareKey(8), password: 'hunter2' })
     expect(cookies['test-session'].length).toBe(oneUnlock)

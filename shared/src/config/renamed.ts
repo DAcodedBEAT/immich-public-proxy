@@ -23,5 +23,8 @@ export const RENAMED_KEYS: Record<string, RenamedKey> = {
   'lightGallery.download': { to: 'ipp.lightbox.showDownload' },
   'lightGallery.mobileSettings.controls': { to: 'ipp.lightbox.mobileArrows' },
   'ipp.allowDownloadAll': { to: 'ipp.allowDownload' },
-  'ipp.downloadOriginalPhoto': { to: 'ipp.maxDownloadQuality', note: 'true is "original" and false is "preview"' }
+  'ipp.downloadOriginalPhoto': {
+    to: 'ipp.maxDownloadQuality',
+    note: 'true is "original" and false is "preview"'
+  }
 }
