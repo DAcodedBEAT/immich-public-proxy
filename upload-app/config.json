@@ -1,6 +1,7 @@
 {
   "ipp": {
     "allowSlugLinks": true,
+    "shareResolutionConcurrency": 30,
     "customInvalidResponse": false,
     "trustProxy": false,
     "unlockRateLimit": 50,

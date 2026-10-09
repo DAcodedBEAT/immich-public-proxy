@@ -11,6 +11,7 @@
     "shareCacheTime": 120,
     "trustProxy": false,
     "unlockRateLimit": 50,
+    "shareResolutionConcurrency": 30,
     "showMetadata": {
       "description": {
         "caption": false,
