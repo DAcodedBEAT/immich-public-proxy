@@ -110,7 +110,6 @@ function buildDataSource() {
  *     larger bitmap to unlock deeper zoom.
  */
 function registerZoomUpgrade(lightbox: { on: (ev: string, cb: (e: any) => void) => void }) {
-  // eslint-disable-line @typescript-eslint/no-explicit-any
   lightbox.on('zoomLevelsUpdate', e => {
     const zoomLevels = e.zoomLevels
     const idx = e.slideData?._ippIndex
@@ -163,7 +162,6 @@ function registerZoomUpgrade(lightbox: { on: (ev: string, cb: (e: any) => void) 
  * re-dispatches `zoomLevelsUpdate`, where the cap is applied.
  */
 function recordAndRefresh(content: any) {
-  // eslint-disable-line @typescript-eslint/no-explicit-any
   const img = content?.element
   if (
     img instanceof HTMLImageElement &&

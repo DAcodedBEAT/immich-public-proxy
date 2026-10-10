@@ -163,7 +163,7 @@ describe('RENAMED_KEYS', () => {
           (node, key) => (node as Record<string, unknown> | undefined)?.[key],
           ippDefaults
         )
-      expect(value, to).not.toBeUndefined()
+      expect({ to, defined: value !== undefined }).toEqual({ to, defined: true })
     }
   })
 })
